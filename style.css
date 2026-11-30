@@ -232,3 +232,6 @@ h3.jtitle{font-size:16px}
 .cfm-row dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .cfm-row dd svg{vertical-align:-4px;margin-right:4px}
 .cfm-img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.areahint{margin-top:8px}
+.areabtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.areabtns .btn-sub{width:auto;padding:0 14px}

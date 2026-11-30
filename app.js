@@ -22,8 +22,25 @@ function initArea(){
 function areaField(areas,cur){
   if(!areas||areas.length<2)return '';
   const opts=areas.map(x=>[x.key,x.name]).concat([['both','すべてのエリア']]);
-  cur=cur||'saitama';
-  return `<div class="fld"><span class="lbl">掲載するエリア<span class="req">必須</span></span><div class="chips">${opts.map(([k,n])=>`<label><input type="radio" name="area" value="${esc(k)}" ${k===cur?'checked':''}>${esc(n)}</label>`).join('')}</div><p class="note">えらんだエリアのメンバーにお知らせします。「すべてのエリア」はどのエリアにも出ます。</p></div>`;
+  cur=cur||'';   /* 新しい依頼は、どれにも印を付けない（えらび忘れで、ちがうエリアに載らないように） */
+  return `<div class="fld"><span class="lbl">掲載するエリア<span class="req">必須</span></span><div class="chips">${opts.map(([k,n],i)=>`<label><input type="radio" name="area" value="${esc(k)}" ${k===cur?'checked':''} ${i===0?'required':''}>${esc(n)}</label>`).join('')}</div><div class="warnbox areahint" id="areaHint" hidden></div><p class="note">えらんだエリアのメンバーにお知らせします。「すべてのエリア」はどのエリアにも出ます。</p></div>`;
+}
+/* 住所（勤務地・所在地）から、そのエリアでも募集できることをすすめる。えらんだエリアに入っていれば出さない
+ * addrOf() は今の住所（入力欄が空なら所在地） */
+function bindAreaHint(form,areas,addrOf){
+  const box=document.getElementById('areaHint');if(!box||!areas||areas.length<2)return;
+  const draw=()=>{
+    const a=String(addrOf()||'').replace(/\s/g,''),hit=areas.filter(x=>(x.cities||[]).some(c=>a.indexOf(c)>=0));
+    const r=form.querySelector('input[name="area"]:checked'),v=r?r.value:'';
+    const miss=v==='both'?[]:hit.filter(x=>x.key!==v);
+    if(!miss.length){box.hidden=true;box.innerHTML='';return}
+    const city=(miss[0].cities||[]).find(c=>a.indexOf(c)>=0)||'';
+    box.innerHTML=`<b>${esc(city)}のお仕事は「${esc(miss.map(x=>x.name).join('・'))}」エリアでも募集できます</b>${v?'いまのえらび方だと、このエリアのメンバーには届きません。':'どのエリアに載せるか、えらんでください。'}<div class="areabtns">${miss.map(x=>`<button type="button" class="btn-sub" data-setarea="${esc(x.key)}">${esc(x.name)}にする</button>`).join('')}${v?`<button type="button" class="btn-sub" data-setarea="both">すべてのエリアにする</button>`:''}</div>`;
+    box.hidden=false;
+  };
+  form.addEventListener('change',draw);form.addEventListener('input',e=>{if(e.target.name==='place'||e.target.name==='addr')draw()});
+  form.addEventListener('click',e=>{const b=e.target.closest('[data-setarea]');if(!b)return;const r=form.querySelector(`input[name="area"][value="${b.dataset.setarea}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}});
+  draw();
 }
 function areaName(areas,k){if(k==='both')return 'すべてのエリア';const x=(areas||[]).find(a=>a.key===k);return x?x.name:''}
 const OPT_TIMES = ['平日AM 9:00〜12:00','平日AM 9:00〜15:00','平日AM 9:00〜18:00','土日AM 9:00〜12:00','土日AM 9:00〜15:00','土日AM 9:00〜18:00','行事に合わせて調整したい','短時間ならいつでも可'];
@@ -460,6 +477,7 @@ async function c02(){
   <button class="btn-main" type="submit">内容を確認する</button></form>`);
   const f=document.getElementById('f');let imgs=[];
   bindImages(f,v=>{imgs=v});
+  bindAreaHint(f,d.areas,()=>f.elements.namedItem('place').value||d.addr);
   /* 勤務日のカレンダー（新しい依頼のとき） */
   const sel=new Set(),MAXD=31,minD=ymd(tm);
   const sumUp=()=>{
@@ -562,6 +580,7 @@ async function c07(){
   <div class="fld"><label for="remarks">備考（任意）</label><textarea id="remarks" name="remarks">${esc(a.remarks)}</textarea></div>
   <button class="btn-main" type="submit">${editId?'直して再送信':'依頼を送信'}</button></form>`);
   const f=document.getElementById('f');
+  bindAreaHint(f,d.areas,()=>f.elements.namedItem('addr').value||d.addr);
   f.addEventListener('change',e=>{
     if(e.target.name==='adType'){document.getElementById('couponBox').hidden=e.target.value!=='クーポン';document.getElementById('eventBox').hidden=e.target.value!=='イベント・教室の告知'}
   });
