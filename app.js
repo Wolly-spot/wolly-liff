@@ -9,13 +9,14 @@ const TEST = !!CFG.test;
 const C = { page: '', q: new URLSearchParams() };
 let ID_TOKEN = '';
 /* エリア（メンバーの画面）。そのエリアの公式LINEのメニューは ?area=fujimi のように付けて開く。
- * 一度開いたエリアはこのスマホに覚えて、画面を移っても同じエリアのまま。空はさいたま市 */
+ * 画面を移るときは URL で引きつぐ（url()）。URL に area がないときは、サーバーが登録したエリア（なければさいたま市）を使う。
+ * スマホに覚えるのはやめた（11/30：富士見のメニューを一度開くと、さいたま市の求人一覧が空になったため） */
 let AREA = '';
 function initArea(){
   if(APP!=='user')return;
+  try{localStorage.removeItem('wolly.area')}catch(_){}
   const a=C.q.get('area')||'';
-  if(/^[a-z]{2,20}$/.test(a)){AREA=a;try{localStorage.setItem('wolly.area',a)}catch(_){}}
-  else{try{AREA=localStorage.getItem('wolly.area')||''}catch(_){AREA=''}}
+  AREA=/^[a-z]{2,20}$/.test(a)?a:'';
 }
 /* パートナーの依頼：掲載エリアのえらびかた（使えるエリアが2つ以上のときだけ出す） */
 function areaField(areas,cur){
