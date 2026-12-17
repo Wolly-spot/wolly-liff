@@ -269,3 +269,6 @@ main.liff{transition:opacity .22s ease,transform .22s ease}
 main.liff.sv-out{opacity:0;transform:translateY(-6px)}
 .sv-opt.on{background:#eaf0fd}
 @media (prefers-reduced-motion:reduce){.sv-top,.sv-lead,.sv-list,.sv-card{animation:none}main.liff{transition:none}}
+
+/* 12/17 回答ずみのジャンルを開いたとき「記録し直しますか？」 */
+.sv-again{margin:12px 0 14px;padding:12px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f0d49a;font-size:14px;line-height:1.7;color:#5b4520}

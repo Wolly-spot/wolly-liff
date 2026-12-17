@@ -787,11 +787,26 @@ async function survey(){
     const n=Object.keys(mine).filter(g=>SURVEYS.some(s=>s.k===g)).length;
     shell(T,`<div class="sv-top"><img src="${esc(SV_IMG)}top.jpg" alt="Wollyでは、ジャンル別にアンケートにお答え頂き、その基本情報を記憶させ、皆様に合ったお仕事をLINEからお届けします。やってみたいジャンルを、タップしてアンケートを記憶させて下さい。"></div>
     <p class="sv-lead">やってみたいジャンルをタップして、アンケートに答えてください（いくつでもOK）。${n?`<br><b>${n}つのジャンルに回答ずみです。</b>`:''}</p>
-    <ul class="sv-list">${SURVEYS.map(s=>`<li><a href="${esc(url('survey',{k:s.k}))}"><img src="${esc(SV_IMG)}ic_${s.k}.png" alt="" width="56" height="56"><span>${esc(s.br||s.name).replace(/｜/g,'<wbr>')}${mine[s.k]?'<small class="sv-done">✓ 回答ずみ（もう一度答えられます）</small>':''}</span><i aria-hidden="true">›</i></a></li>`).join('')}</ul>
+    <ul class="sv-list">${SURVEYS.map(s=>`<li><a href="${esc(url('survey',{k:s.k}))}"><img src="${esc(SV_IMG)}ic_${s.k}.png" alt="" width="56" height="56"><span>${esc(s.br||s.name).replace(/｜/g,'<wbr>')}${mine[s.k]?'<small class="sv-done">✓ 回答ずみ（記録し直せます）</small>':''}</span><i aria-hidden="true">›</i></a></li>`).join('')}</ul>
     <p class="center"><a class="btn-sub linkbtn" href="${esc(url('u01'))}">求人一覧を見る</a></p>`);
     return;
   }
+  loading(T);
+  /* もう答えたジャンルなら、はじめに「記録し直しますか？」と聞く（同じ人・同じジャンルは1行。記録し直すと上書き） */
+  let prevAt='';try{prevAt=(await call('mySurveys')||{})[S.k]||''}catch(_){prevAt=''}
+  let redo=false;
   let hist=[];   /* [{node, a}]：答えた順。もどるときは最後を消す */
+  /* 途中で画面を閉じた・消したときは、はじめからにする（途中の答えは送らない・残さない）。
+     LINEを閉じれば読みなおしになる。スマホの画面を消して5秒より長くたってから戻ったときも、ここで最初にもどす */
+  let hiddenAt=0;
+  const onVis=()=>{
+    if(!document.getElementById('sv-go')&&!app.querySelector('.sv-opt,#sv-f,#sv-send'))return; /* 送ったあと・一覧では何もしない */
+    if(document.hidden){hiddenAt=Date.now();return}
+    if(hiddenAt&&Date.now()-hiddenAt>5000&&hist.length){hist=[];redo=false;step('');toast('とちゅうで閉じたので、はじめからにしました')}
+    hiddenAt=0;
+  };
+  document.addEventListener('visibilitychange',onVis);
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   /* 画面が変わるときは、ふわっと消えて（.sv-out）、つぎの画面がふわっと出る（CSS の sv-in） */
   let moving=false;
   const fade=fn=>{if(moving)return;moving=true;const m=app.querySelector('main');if(!m||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){fn();moving=false;return}
@@ -799,8 +814,8 @@ async function survey(){
   const node=id=>S.N[id];
   const step=(cur)=>{
     if(!cur){ /* はじめの画面 */
-      shell(T,`<div class="sv-card"><img class="sv-img" src="${esc(SV_IMG)}q${S.start}.jpg" alt="${esc(S.name)}"><div class="sv-body"><p class="sv-genre">${esc(S.name)}のアンケート</p><p class="sv-q">あなたに合うお仕事を優先的に配信します。かんたんなアンケートにお答えください。</p><p class="note">${Object.keys(S.N).length<=5?'2〜5問':'5〜9問'}ほど・1分くらいで終わります。</p><button class="btn-main" type="button" id="sv-go">アンケートを始める</button></div></div><p class="center"><a href="${esc(url('survey'))}">‹ ジャンルの一覧にもどる</a></p>`);
-      document.getElementById('sv-go').onclick=()=>fade(()=>step(S.first));return;
+      shell(T,`<div class="sv-card"><img class="sv-img" src="${esc(SV_IMG)}q${S.start}.jpg" alt="${esc(S.name)}"><div class="sv-body"><p class="sv-genre">${esc(S.name)}のアンケート</p><p class="sv-q">あなたに合うお仕事を優先的に配信します。かんたんなアンケートにお答えください。</p><p class="note">${Object.keys(S.N).length<=5?'2〜5問':'5〜9問'}ほど・1分くらいで終わります。</p>${prevAt?`<div class="sv-again"><b>このアンケートは ${esc(String(prevAt).slice(5,16).replace('/','月').replace(' ','日 '))} に回答ずみです。</b><br>記録し直しますか？（前の答えは消えて、新しい答えになります）</div><button class="btn-main" type="button" id="sv-go">記録し直す</button>`:`<button class="btn-main" type="button" id="sv-go">アンケートを始める</button>`}</div></div><p class="center"><a href="${esc(url('survey'))}">‹ ${prevAt?'記録し直さずに、ジャンルの一覧にもどる':'ジャンルの一覧にもどる'}</a></p>`);
+      document.getElementById('sv-go').onclick=()=>{redo=!!prevAt;fade(()=>step(S.first))};return;
     }
     if(cur.charAt(0)==='E')return finish(cur.slice(2)||'_');
     const N=node(cur),no=hist.length+1;
@@ -818,12 +833,19 @@ async function survey(){
       <button class="btn-main" type="button" id="sv-send">この内容で送る</button><p class="center"><button class="btn-sub" type="button" id="sv-back">‹ ひとつ前にもどる</button></p></div></div>`);
     document.getElementById('sv-back').onclick=()=>fade(()=>{const h=hist.pop();step(h.node)});
     document.getElementById('sv-send').onclick=async()=>{
+      const send=ow=>call('surveySend',{genre:S.k,answers:hist.map(h=>({q:h.q,a:h.a})),result:endKey,area:AREA,overwrite:ow});
       busy(true,'送信しています…');
-      try{await call('surveySend',{genre:S.k,answers:hist.map(h=>({q:h.q,a:h.a})),result:endKey,area:AREA})}
-      catch(e){busy(false);return toast(e.message||'送れませんでした')}
+      let r;
+      try{r=await send(redo)}catch(e){busy(false);return toast(e.message||'送れませんでした')}
+      if(r&&r.exists){ /* ほかのスマホなどで、もう答えていた */
+        busy(false);
+        if(!window.confirm('このアンケートは '+String(r.at||'').slice(5,16)+' に回答ずみです。\n記録し直しますか？（前の答えは消えて、新しい答えになります）'))return;
+        busy(true,'送信しています…');
+        try{r=await send(true)}catch(e){busy(false);return toast(e.message||'送れませんでした')}
+      }
       busy(false);
       const msg=SURVEY_END[endKey]||SURVEY_END._;
-      fade(()=>shell(T,`<div class="sv-card">${S.end?`<img class="sv-img" src="${esc(SV_IMG)}q${S.end}.jpg" alt="アンケートにご協力ありがとうございました">`:''}<div class="sv-body"><div class="center"><div class="done-ic">${CHECK}</div><b style="font-size:17px">送信しました</b></div><p class="sv-msg">${esc(msg).replace(/\n/g,'<br>')}</p>
+      fade(()=>shell(T,`<div class="sv-card">${S.end?`<img class="sv-img" src="${esc(SV_IMG)}q${S.end}.jpg" alt="アンケートにご協力ありがとうございました">`:''}<div class="sv-body"><div class="center"><div class="done-ic">${CHECK}</div><b style="font-size:17px">${r&&r.updated?'記録し直しました':'送信しました'}</b></div><p class="sv-msg">${esc(msg).replace(/\n/g,'<br>')}</p>
         <a class="btn-main linkbtn" href="${esc(url('survey'))}">ほかのジャンルにも答える</a><p class="center"><a class="btn-sub linkbtn" href="${esc(url('u01'))}">求人一覧を見る</a></p></div></div>`));
     };
   };
