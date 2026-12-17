@@ -235,3 +235,37 @@ h3.jtitle{font-size:16px}
 .areahint{margin-top:8px}
 .areabtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .areabtns .btn-sub{width:auto;padding:0 14px}
+
+/* 12/17 アンケート（?page=survey）：Canva の「ジャンル別スキマバイト」と同じ見た目（やわらかいベージュのカード・丸いアイコン） */
+.sv-top{margin:-4px -4px 12px;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(80,60,30,.12)}
+.sv-top img{display:block;width:100%;height:auto}
+.sv-lead{font-size:15px;line-height:1.7;margin:4px 2px 12px;color:#3d3a35}
+.sv-list{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.sv-list a{display:flex;align-items:center;gap:14px;padding:8px 14px 8px 10px;background:#fffdf9;border:1px solid #eee3d3;border-radius:999px;color:#3d3a35;text-decoration:none;box-shadow:0 2px 8px rgba(80,60,30,.07);min-height:64px}
+.sv-list a:active{background:#f7efe3}
+.sv-list img{flex:none;border-radius:50%}
+.sv-list span{flex:1;font-size:16px;font-weight:700;letter-spacing:.02em;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.sv-list i{font-style:normal;font-size:26px;color:#b9a68c;line-height:1}
+.sv-done{display:block;font-size:12px;font-weight:500;color:#2f8a4e;letter-spacing:0}
+.sv-card{background:#fffdf9;border:1px solid #eee3d3;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(80,60,30,.1);margin-bottom:12px}
+.sv-img{display:block;width:100%;height:auto;aspect-ratio:1068/693;object-fit:cover;background:#f3ebe0}
+.sv-body{padding:16px}
+.sv-genre{margin:0 0 4px;font-size:13px;font-weight:700;color:#c0704f}
+.sv-q{margin:0 0 14px;font-size:18px;font-weight:700;line-height:1.5;color:#353a40}
+.sv-opts{display:grid;gap:10px}
+.sv-opt{display:block;width:100%;padding:15px 14px;border:2px solid #5b82db;border-radius:14px;background:#fff;color:#2d55b4;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+.sv-opt:active{background:#eaf0fd}
+.sv-sum{margin:0 0 16px;padding-left:1.4em}
+.sv-sum li{margin:0 0 10px}
+.sv-sum small{display:block;color:#6b6358;font-size:13px}
+.sv-sum b{font-size:15px}
+.sv-msg{font-size:15px;line-height:1.75;margin:12px 0 18px;color:#3d3a35}
+
+/* 12/17 アンケートの画面が変わるとき：ふわっと消えて、ふわっと出る */
+@keyframes svIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sv-top,.sv-lead,.sv-list,.sv-card{animation:svIn .38s ease-out both}
+.sv-list{animation-delay:.06s}
+main.liff{transition:opacity .22s ease,transform .22s ease}
+main.liff.sv-out{opacity:0;transform:translateY(-6px)}
+.sv-opt.on{background:#eaf0fd}
+@media (prefers-reduced-motion:reduce){.sv-top,.sv-lead,.sv-list,.sv-card{animation:none}main.liff{transition:none}}
