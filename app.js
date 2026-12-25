@@ -79,7 +79,7 @@ function header(title){
   if(APP==='user')return `<header class="hero"><img class="logo" src="${esc(LOGOS.user)}" alt="Wolly spot"><b>${esc(title)}</b></header>`;
   return `<header class="bar pbar"><img class="plogo" src="${esc(LOGOS.client)}" alt="Wolly spot"><div><b>${esc(title)}</b><span>Wolly パートナー</span></div></header>`;
 }
-function shell(title,body){document.title=title+'｜Wolly';app.innerHTML=header(title)+`<main class="liff">${body}</main>`;window.scrollTo(0,0)}
+function shell(title,body){document.body.classList.remove('ask-page');document.title=title+'｜Wolly';app.innerHTML=header(title)+`<main class="liff">${body}</main>`;window.scrollTo(0,0)}
 function loading(title){shell(title,'<div class="loading" role="status"><span class="spin" aria-hidden="true"></span>読み込み中…</div>')}
 /* 送信中は画面全体を覆い、くるくると「送信しています」を出す（二重送信も防ぐ） */
 function busy(on,text){
@@ -852,8 +852,94 @@ async function survey(){
   step('');
 }
 
+/* ===================== 12/25 質問する（?page=ask。公式LINEのメニュー「質問する」から） =====================
+ * まなさんの依頼：前は「何かあれば記入してください」だけで、押しても質問が来なかった。
+ * 街ナビ／スキマバイト → なにについて → くわしく、をタップでえらぶ。ひとことは書かなくても送れる。
+ * 答えがわかっているもの（hint）は、送る前に「もしかして」で見せる。送った質問は「質問」シートと管理者のメールへ。 */
+const ASK_IMG=(CFG.imgBase||(TEST?'https://wolly-spot.github.io/wolly-liff/img/':'../img/'))+'ask/';
+const ASK=[
+ {k:'navi',name:'Wolly街ナビ',sub:'子育て・くらしの情報',ic:'🏠',col:'pink',T:[
+  {k:'use',ic:'📱',name:'使いかた',o:[['どこに何があるかわからない'],['マイページの登録のしかた'],['字が小さい・見づらい','マイページの「文字の大きさ」で、大きくできるよ。'],['地図がうまく動かない','地図は、1回タップすると指1本で動かせるよ。'],['そのほか']]},
+  {k:'notice',ic:'🔔',name:'お知らせ・朝のLINE',o:[['お知らせが届かない'],['お知らせを止めたい','このトークで「お知らせ停止」と送ると止まるよ。また届けてほしいときは「お知らせ再開」と送ってね。'],['お知らせの内容のこと'],['そのほか']]},
+  {k:'wrong',ic:'🗺️',name:'情報がちがう',o:[['病院・お店の情報がちがう'],['教室・習い事の情報がちがう'],['閉店した・なくなっていた'],['そのほか']]},
+  {k:'want',ic:'✨',name:'のせてほしい',o:[['お店・教室をのせてほしい'],['イベントをのせてほしい'],['こんな情報がほしい'],['そのほか']]},
+  {k:'life',ic:'🌷',name:'子育て・くらしのこと',o:[['保活・園のこと'],['学校のこと'],['病院・健診のこと'],['お金・手当のこと'],['そのほか']]},
+  {k:'shop',ic:'🏪',name:'お店・クーポンを出したい',o:[['お店をのせたい'],['クーポンを出したい'],['そのほか']]},
+  {k:'other',ic:'💬',name:'そのほか',o:[['そのほか']]}]},
+ {k:'spot',name:'スキマバイト',sub:'お仕事さがし・応募',ic:'💼',col:'blue',T:[
+  {k:'reg',ic:'📝',name:'登録・マイページ',o:[['登録のしかた',null,'u00'],['登録した内容を直したい','マイページ登録の画面で、いつでも直せるよ。','u00'],['免許・資格の写真のこと'],['そのほか']]},
+  {k:'find',ic:'🔍',name:'お仕事のさがしかた',o:[['求人一覧の見かた',null,'u01'],['エントリーのしかた','求人一覧で、気になるお仕事の「エントリーする」を押してね。','u01'],['やってみたいお仕事がない'],['そのほか']]},
+  {k:'apply',ic:'📩',name:'応募・採用',o:[['応募したあとはどうなる？','お仕事先が決めたら、LINEでお知らせが届くよ。応募のようすは「応募状況・出退勤」で見られるよ。','u05'],['結果はいつわかる？','お仕事先が決めたら、LINEでお知らせが届くよ。','u05'],['応募を取り消したい'],['そのほか']]},
+  {k:'day',ic:'⏰',name:'当日・出退勤',o:[['チェックイン・アウトのしかた','「応募状況・出退勤」の画面の上に出る、大きなボタンを押してね。','u05'],['遅れそう','急ぐときは、このトークに書いて送ってね。',null,1],['場所がわからない','急ぐときは、このトークに書いて送ってね。',null,1],['そのほか']]},
+  {k:'cancel',ic:'🙇',name:'キャンセル・お休み',o:[['キャンセルしたい','急ぐときは、このトークに書いて送ってね。',null,1],['体調が悪くて休みたい','急ぐときは、このトークに書いて送ってね。',null,1],['そのほか']]},
+  {k:'pay',ic:'💴',name:'お給料',o:[['いつもらえる？','お給料は、はたらいた月の分を、つぎの月の5日にまとめてお支払いするよ。'],['金額のこと'],['交通費のこと'],['そのほか']]},
+  {k:'partner',ic:'🏢',name:'お仕事をたのみたい（会社・お店の方）',o:[['求人を出したい'],['そのほか']]},
+  {k:'other',ic:'💬',name:'そのほか',o:[['そのほか']]}]}
+];
+/* ことばの途中で行を変えない（端末の辞書で単語に分け、切れ目にだけ <wbr>。。、）は前のことばにつける） */
+function askJb(root){
+  if(!root||typeof Intl==='undefined'||!Intl.Segmenter)return;
+  const seg=new Intl.Segmenter('ja',{granularity:'word'});
+  root.querySelectorAll('.ask-say,.ask-hint p,.ask-crumb,.ask-note,.ask-tile b,.ask-done p,.ask-cat small,.ask .fld label').forEach(el=>{
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode()))L.push(n);
+    L.forEach(t=>{const parts=[];let buf='';for(const x of seg.segment(t.data)){const g=x.segment;if(buf&&x.isWordLike&&!/^[、。！？）」』…ー〜]/.test(g)&&!/^[ぁ-ん]{1,2}[、。！？]?$/.test(g)&&!(/[おご]$/.test(buf)&&/^[一-龠]/.test(g))){parts.push(buf);buf=''}buf+=g}if(buf)parts.push(buf);
+      if(parts.length<2)return;const f=document.createDocumentFragment();parts.forEach((p,i)=>{if(i)f.appendChild(document.createElement('wbr'));f.appendChild(document.createTextNode(p))});t.parentNode.replaceChild(f,t)});
+    el.style.wordBreak='keep-all';el.style.overflowWrap='anywhere';
+  });
+}
+async function ask(){
+  const T='質問する';
+  const shell0=shell;const shell2=(t,b)=>{shell0(t,b);document.body.classList.add('ask-page');askJb(app)};
+  let st={c:null,t:null,o:null};
+  const C2=()=>ASK.find(c=>c.k===st.c),T2=()=>C2().T.find(t=>t.k===st.t),O2=()=>T2().o[st.o];
+  let moving=false;
+  const fade=fn=>{if(moving)return;moving=true;const m=app.querySelector('main');if(!m||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){fn();moving=false;return}
+    m.classList.add('sv-out');setTimeout(()=>{fn();moving=false},220)};
+  const mon=(say)=>`<div class="ask-mon"><img src="${esc(ASK_IMG)}mon_ask.webp" alt="" width="104" height="120"><p class="ask-say">${say}</p></div>`;
+  const dots=n=>`<div class="ask-dots" aria-label="${n}／4">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+  const back=`<p class="center"><button class="btn-sub" type="button" id="ask-back">‹ ひとつ前にもどる</button></p>`;
+  const crumb=()=>`<p class="ask-crumb">${[C2()&&C2().name,st.t&&T2().name,st.o!=null&&O2()[0]!=='そのほか'?O2()[0]:''].filter(Boolean).map(esc).join(' › ')}</p>`;
+  const s1=()=>{st={c:null,t:null,o:null};
+    shell2(T,`<div class="ask">${mon('こんにちは！<br>Monちゃんだよ。<br>なにについて<br>聞きたい？<br><b>タップでえらぶだけ</b>でOK！')}${dots(1)}
+      <div class="ask-cats">${ASK.map(c=>`<button type="button" class="ask-cat ${c.col}" data-c="${c.k}"><span class="ask-cic">${c.ic}</span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small><i aria-hidden="true">›</i></button>`).join('')}</div>
+      <p class="ask-note">わからなければ、どちらでも大丈夫。担当がLINEでお返事するよ。</p></div>`);
+    app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.c=b.dataset.c;fade(s2)});};
+  const s2=()=>{st.t=null;st.o=null;const c=C2();
+    shell2(T,`<div class="ask ${c.col}">${mon(`${esc(c.name)}の<br>ことだね。<br>どんなこと？`)}${dots(2)}${crumb()}
+      <div class="ask-tiles">${c.T.map(t=>`<button type="button" class="ask-tile" data-t="${t.k}"><span>${t.ic}</span><b>${esc(t.name)}</b></button>`).join('')}</div>${back}</div>`);
+    app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;const t=T2();if(t.o.length===1){st.o=0;fade(s4)}else fade(s3)});
+    document.getElementById('ask-back').onclick=()=>fade(s1);};
+  const s3=()=>{st.o=null;const t=T2();
+    shell2(T,`<div class="ask ${C2().col}">${mon(`${t.ic} ${esc(t.name)}<br>だね。<br>いちばん近いのは<br>どれ？`)}${dots(3)}${crumb()}
+      <div class="sv-opts">${t.o.map((o,i)=>`<button type="button" class="sv-opt ask-opt" data-o="${i}">${esc(o[0])}</button>`).join('')}</div>${back}</div>`);
+    app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{b.classList.add('on');st.o=+b.dataset.o;fade(s4)});
+    document.getElementById('ask-back').onclick=()=>fade(s2);};
+  const s4=()=>{const t=T2(),o=O2(),link=o[2],urgent=o[3];let hint=o[1];
+    if(hint&&/お知らせ停止/.test(hint)&&AREA==='fujimi')hint=null; /* 富士見のLINEは Webhook がないので「お知らせ停止」は効かない */
+    const hintBox=hint?`<div class="ask-hint${urgent?' urgent':''}"><p class="ask-hl">${urgent?'⚡ 急いでいるとき':'💡 もしかして'}</p><p>${esc(hint)}</p>${link?`<a class="btn-sub linkbtn" href="${esc(url(link))}">${link==='u00'?'マイページ登録をひらく':link==='u01'?'求人一覧をひらく':'応募状況・出退勤をひらく'}</a>`:''}${urgent?`<button class="btn-sub" type="button" id="ask-chat">トークにもどって書く</button>`:''}<p class="ask-hs">これで大丈夫なら、送らなくてOKだよ。</p></div>`:'';
+    shell2(T,`<div class="ask ${C2().col}">${mon(hint?'わかったよ！<br>まずはこれを<br>見てみてね。':'わかったよ！<br>くわしく書くと、<br>お返事が<br>早くなるよ。')}${dots(4)}${crumb()}${hintBox}
+      <form id="ask-f"><div class="fld"><label for="ask-t">${hint?'それでも聞きたいことがあれば':'くわしく教えてね'}<span class="opt">書かなくてもOK</span></label><textarea id="ask-t" maxlength="400" rows="4" placeholder="${o[0]==='そのほか'?'例：〇〇について知りたいです':'例：いつ・どこで・どうなったか など'}"></textarea><small class="ask-cnt"><span id="ask-n">0</span>/400</small></div>
+      <button class="btn-main ask-send" type="submit">この内容で質問を送る</button></form>
+      <p class="ask-note">お返事は、このLINEのトークに届くよ。営業時間：平日・土 9:00〜16:00、20:00〜23:00（日曜休み）</p>${back}</div>`);
+    const ta=document.getElementById('ask-t');ta.oninput=()=>{document.getElementById('ask-n').textContent=ta.value.length};
+    const ch=document.getElementById('ask-chat');if(ch)ch.onclick=closeApp;
+    document.getElementById('ask-back').onclick=()=>fade(t.o.length===1?s2:s3);
+    document.getElementById('ask-f').onsubmit=async e=>{e.preventDefault();if(moving)return;
+      const text=ta.value.trim(),c=C2();
+      busy(true,'送信しています…');
+      let r;try{r=await call('askSend',{cat:c.k,topic:t.k,detail:o[0],text,area:AREA})}catch(er){busy(false);return toast(er.message||'送れませんでした')}
+      busy(false);
+      /* トークにも質問を残す（担当がトークでお返事しやすいように）。LINEの外・使えないときは何もしない */
+      if(!TEST&&typeof liff!=='undefined'){try{if(liff.isInClient&&liff.isInClient()&&liff.getContext&&liff.getContext()&&/utou|room|group/.test(liff.getContext().type||''))await liff.sendMessages([{type:'text',text:('【質問】'+c.name+'｜'+t.name+'｜'+o[0]+(text?'\n'+text:'')).slice(0,1000)}])}catch(_){}}
+      fade(()=>shell2(T,`<div class="ask ${c.col}"><div class="ask-done"><div class="done-ic">${CHECK}</div><b>質問を送ったよ！</b><p>担当から、このLINEのトークで順番にお返事するね。<br>少しだけ待っていてね。</p><p class="ask-crumb">${esc(c.name)} › ${esc(t.name)} › ${esc(o[0])}</p></div>
+        <button class="btn-main" type="button" onclick="closeApp()">LINEにもどる</button><p class="center"><button class="btn-sub" type="button" id="ask-more">ほかにも質問する</button></p></div>`));
+      setTimeout(()=>{const m=document.getElementById('ask-more');if(m)m.onclick=()=>fade(s1)},260);
+    };};
+  s1();
+}
+
 /* ===================== 起動 ===================== */
-const PAGES = APP === 'client' ? { c01, c02, c03, c04, c05, c07 } : { u01, u00, u03, u05, u06: u05, checkin: u05, survey };
+const PAGES = APP === 'client' ? { c01, c02, c03, c04, c05, c07 } : { u01, u00, u03, u05, u06: u05, checkin: u05, survey, ask };
 /* 画面を移るリンク（メニュー・「応募者を見る」など）を押したら、次の画面が出るまで「読み込み中」を出す */
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href]');
@@ -869,7 +955,7 @@ window.addEventListener('pageshow', () => busy(false));
       /* テスト用画面の上に、LINEのリッチメニューの代わりになるボタンを出す（URLを打たずに画面を行き来できる） */
       const menu = APP === 'client'
         ? [['c01', 'パートナー登録'], ['c02', '依頼する'], ['c03', '依頼状況'], ['c05', '無料相談']]
-        : [['u01', '求人一覧'], ['u00', 'マイページ登録'], ['u05', '応募状況・出退勤'], ['survey', 'アンケート']];
+        : [['u01', '求人一覧'], ['u00', 'マイページ登録'], ['u05', '応募状況・出退勤'], ['survey', 'アンケート'], ['ask', '質問する']];
       /* 誰として操作するかを切り替える（別の会社・別の人として試すため） */
       const who = APP === 'client' ? 'パートナー' : 'メンバー', pre = APP === 'client' ? 'TEST-CLIENT-' : 'TEST-USER-';
       const swap = n => { const q = new URLSearchParams(CFG.query || ''); q.set('page', C.page || Object.keys(PAGES)[0]); q.set('uid', pre + n); q.delete('edit'); return CFG.baseUrl + '?' + q.toString(); };
