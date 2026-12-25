@@ -333,3 +333,16 @@ main.liff.sv-out{opacity:0;transform:translateY(-6px)}
 body[data-app="user"].ask-page{background:#F6F6FC}
 body[data-app="user"].ask-page::before{background:radial-gradient(60% 40% at 12% 8%,rgba(255,95,162,.10),transparent 70%),radial-gradient(55% 40% at 92% 30%,rgba(90,90,239,.08),transparent 70%),radial-gradient(60% 45% at 30% 95%,rgba(109,182,216,.10),transparent 70%),#F6F6FC}
 body[data-app="user"].ask-page .liff{background:#fff;box-shadow:0 4px 18px rgba(90,90,180,.08)}
+
+/* 12/25 質問する：街ナビの区分 → 項目 */
+.ask-nsecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 10px}
+.ask-nsec{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;padding:10px 10px;border:0;border-radius:16px;background:#fff;font-family:inherit;color:#33365A;text-align:left;cursor:pointer;box-shadow:0 3px 12px rgba(120,90,200,.10),inset 0 0 0 1.5px color-mix(in srgb,var(--k) 30%,#fff);transition:transform .15s}
+.ask-nsec:active{transform:scale(.97)}
+.ask-nsec span{grid-row:1/3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--k) 16%,#fff)}
+.ask-nsec b{font-size:13.5px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;font-weight:700}
+.ask-nsec small{font-size:11px;color:color-mix(in srgb,var(--k) 75%,#33365A)}
+.ask-nits{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.ask-nit{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;background:#fff;color:#33365A;text-decoration:none;box-shadow:0 2px 10px rgba(120,90,200,.08),inset 4px 0 0 var(--k),inset 0 0 0 1.5px color-mix(in srgb,var(--k) 22%,#fff)}
+.ask-nit b{flex:1;font-size:15px;font-weight:700}
+.ask-nit i{font-style:normal;font-size:20px;color:var(--k)}
+.ask-nit:active{transform:scale(.98)}

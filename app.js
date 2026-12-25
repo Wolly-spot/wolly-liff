@@ -857,6 +857,8 @@ async function survey(){
  * 街ナビ／スキマバイト → なにについて → くわしく、をタップでえらぶ。ひとことは書かなくても送れる。
  * 答えがわかっているもの（hint）は、送る前に「もしかして」で見せる。送った質問は「質問」シートと管理者のメールへ。 */
 const ASK_IMG=(CFG.imgBase||(TEST?'https://wolly-spot.github.io/wolly-liff/img/':'../img/'))+'ask/';
+const ASK_NAVI=[["妊娠・出産","🤰","#FF5FA2",[["妊娠・出産ガイド","view:ninshin"],["産婦人科","view:near?g=obgyn"],["不妊治療の病院","view:near?g=funin"],["妊婦の歯科健診","#dk-mom"],["妊婦健診の助成","#m-5"],["妊婦の給付","#m-2"],["産後ケア","#m-15"],["多胎児サポート","#m-18"]]],["赤ちゃん・健診","👶","#1FB2E8",[["乳幼児健診","#kenshin"],["予防接種","#vaccine"],["幼児の歯科健診","#dk-kid"],["子どもの医療費","#m-3"]]],["急病・病院","🚑","#3D8BFF",[["急患電話マップ","#x-5"],["休日の歯医者さん","#hdent"],["小児科・内科","view:near?g=ped"],["歯医者","view:near?g=dent"],["耳鼻科","view:near?g=ent"],["眼科","view:near?g=eye"],["皮膚科","view:near?g=skin"],["形成外科","view:near?g=plastic"],["整形外科","view:near?g=ortho"],["薬局","view:near?g=pharm"]]],["もらえるお金","💰","#EFB300",[["児童手当","#m-0"],["児童扶養手当","#m-1"],["ひとり親の医療費","#m-4"],["3人乗り自転車","#m-6"],["補聴器の助成","#m-7"],["補装具","#m-8"],["治療用メガネ","#m-9"],["幼稚園の入園料","#m-10"],["幼稚園の預かり保育","#m-11"],["養育費の立替","#m-13"],["養育費の補助","#m-14"],["子育てヘルパー","#m-16"],["ファミサポ","#m-17"]]],["保活・預ける","🏠","#B977FF",[["はじめての保活ガイド","#h-0"],["ほかつのカレンダー","#h-1"],["保育認定ガイド","#h-2"],["ほかつのものさし","#h-3"],["あずかりマップ","#h-4"],["園の見学のしかた","#h-5"],["ほかつのもちもの","#h-6"],["令和9年度の申込み","#h-7"],["ほかつのうらワザ","#h-8"],["一時保育","#ichiji"],["病児・病後児保育","#byouji"],["子育て支援センター","view:near?g=hub"]]],["あそぶ・でかける","🎡","#14ABA3",[["週末どこ行く","view:weekend"],["埼玉県のプール","view:pool"],["駐車場のある公園マップ","view:parkmap"],["家の近くの公園","view:near?g=park"],["ショッピングモール","view:mall"],["地域のお店","#go-shopnews"],["Wolly限定クーポン","#go-coupon"],["児童センター","view:near?g=jidou"],["こども食堂","view:near?g=shokudo"]]],["習い事","🎹","#8E6CFF",[["少年野球","#l-0"],["サッカー","#l-1"],["バスケットボール","#l-2"],["バレーボール","#l-3"],["ソフトボール","#l-4"],["テニス","#l-5"],["卓球","#l-6"],["バドミントン","#l-7"],["スカッシュ","#l-8"],["ゴルフ","#l-9"],["ボルダリング","#l-10"],["乗馬","#l-11"],["水泳","#l-12"],["体操","#l-13"],["剣道","#l-14"],["柔道","#l-15"],["合気道","#l-16"],["空手","#l-17"],["ダンス","#l-18"],["チアリーディング","#l-19"],["バレエ","#l-20"],["演劇・ミュージカル","#l-21"],["ピアノ","#l-22"],["バイオリン","#l-23"],["フルート","#l-24"],["ドラム","#l-25"],["ボーカル","#l-26"],["音楽リトミック","#l-27"],["英語リトミック","#l-28"],["知育リトミック","#l-29"],["運動・ダンスリトミック","#l-30"],["アートリトミック","#l-31"],["総合リトミック","#l-32"],["英会話","#l-33"],["パソコン","#l-34"],["eスポーツ","#l-35"],["そろばん","#l-36"],["学習塾","#l-37"],["書道","#l-38"],["囲碁","#l-39"],["将棋","#l-40"],["華道","#l-41"],["茶道","#l-42"],["自然・農業体験","#l-43"]]],["小学校","🎒","#5A5AEF",[["小学校マップ","view:school?t=e"],["入学準備","view:school?t=e&gg=prep"],["ランドセル","view:school?t=e&gg=randoseru"],["入学準備金","#m-19"],["学童・放課後","view:school?t=e&gg=after"],["学童マップ","view:near?g=gakudo"],["学校生活","view:school?t=e&gg=life"],["教育費・支援","view:school?t=e&gg=money"],["学習サポート","view:school?t=e&gg=study"],["悩み・相談","view:school?t=e&gg=consult"],["進学・転校","view:school?t=e&gg=move"],["特別支援教育","view:school?t=s"]]],["中学校","📘","#4A6CF7",[["中学校マップ","view:school?t=j"],["入学準備","view:school?t=j&gg=prep"],["部活動・放課後","view:school?t=j&gg=club"],["学校生活・学習","view:school?t=j&gg=life"],["教育費・支援","view:school?t=j&gg=money"],["悩み・相談","view:school?t=j&gg=consult"],["転校・進学の手続き","view:school?t=j&gg=move"]]],["高校入学","🌸","#E5508C",[["高校受験・進路","view:school?t=j&gg=exam"],["進学支援金","#m-12"]]],["くらし・あんしん","🛡️","#5B7CA8",[["わたしのスケジュール","#sched"],["いま流行っている病気","#anshin"],["ゴミの日","#gomi"],["きょうのくらしメモ","#kurashi"],["ニュース","#news"]]]];
+const ASK_NAVI_URL={saitama:'https://liff.line.me/2007823365-Ckc0dnQW',fujimi:'https://liff.line.me/2007823365-uKMWUp75'};
 const ASK=[
  {k:'navi',name:'Wolly街ナビ',sub:'子育て・くらしの情報',ic:'🏠',col:'pink',T:[
   {k:'use',ic:'📱',name:'使いかた',o:[['どこに何があるかわからない'],['マイページの登録のしかた'],['字が小さい・見づらい','マイページの「文字の大きさ」で、大きくできるよ。'],['地図がうまく動かない','地図は、1回タップすると指1本で動かせるよ。'],['そのほか']]},
@@ -880,7 +882,7 @@ const ASK=[
 function askJb(root){
   if(!root||typeof Intl==='undefined'||!Intl.Segmenter)return;
   const seg=new Intl.Segmenter('ja',{granularity:'word'});
-  root.querySelectorAll('.ask-say,.ask-hint p,.ask-crumb,.ask-note,.ask-tile b,.ask-done p,.ask-cat small,.ask .fld label').forEach(el=>{
+  root.querySelectorAll('.ask-say,.ask-hint p,.ask-crumb,.ask-note,.ask-tile b,.ask-done p,.ask-cat small,.ask .fld label,.ask-nsec b,.ask-nit b').forEach(el=>{
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode()))L.push(n);
     L.forEach(t=>{const parts=[];let buf='';for(const x of seg.segment(t.data)){const g=x.segment;if(buf&&x.isWordLike&&!/^[、。！？）」』…ー〜]/.test(g)&&!/^[ぁ-ん]{1,2}[、。！？]?$/.test(g)&&!(/[おご]$/.test(buf)&&/^[一-龠]/.test(g))){parts.push(buf);buf=''}buf+=g}if(buf)parts.push(buf);
       if(parts.length<2)return;const f=document.createDocumentFragment();parts.forEach((p,i)=>{if(i)f.appendChild(document.createElement('wbr'));f.appendChild(document.createTextNode(p))});t.parentNode.replaceChild(f,t)});
@@ -912,8 +914,23 @@ async function ask(){
   const s3=()=>{st.o=null;const t=T2();
     shell2(T,`<div class="ask ${C2().col}">${mon(`${t.ic} ${esc(t.name)}<br>だね。<br>いちばん近いのは<br>どれ？`)}${dots(3)}${crumb()}
       <div class="sv-opts">${t.o.map((o,i)=>`<button type="button" class="sv-opt ask-opt" data-o="${i}">${esc(o[0])}</button>`).join('')}</div>${back}</div>`);
-    app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{b.classList.add('on');st.o=+b.dataset.o;fade(s4)});
+    app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{b.classList.add('on');st.o=+b.dataset.o;fade(st.c==='navi'&&st.t==='use'&&O2()[0]==='どこに何があるかわからない'?sN1:s4)});
     document.getElementById('ask-back').onclick=()=>fade(s2);};
+  /* 12/25 街ナビ「どこに何があるかわからない」：区分 → 項目 → 街ナビのその場所をひらく */
+  const nvUrl=to=>(ASK_NAVI_URL[AREA]||ASK_NAVI_URL.saitama)+'?from=ask&to='+encodeURIComponent(to);
+  const nvMore=`<p class="ask-note">見つからないときは、質問してね。</p><p class="center"><button class="btn-sub" type="button" id="ask-nq">見つからないので質問する</button></p>`;
+  const sN1=()=>{
+    shell2(T,`<div class="ask ${C2().col}">${mon('どのあたりの<br>ことを<br>さがしてる？')}${dots(3)}${crumb()}
+      <div class="ask-nsecs">${ASK_NAVI.map(([n,e,c,it],i)=>`<button type="button" class="ask-nsec" data-ns="${i}" style="--k:${c}"><span>${e}</span><b>${esc(n)}</b><small>${it.length}こ</small></button>`).join('')}</div>${nvMore}${back}</div>`);
+    app.querySelectorAll('[data-ns]').forEach(b=>b.onclick=()=>fade(()=>sN2(+b.dataset.ns)));
+    document.getElementById('ask-nq').onclick=()=>fade(s4);
+    document.getElementById('ask-back').onclick=()=>fade(s3);};
+  const sN2=i=>{const [n,e,c,it]=ASK_NAVI[i];
+    shell2(T,`<div class="ask ${C2().col}">${mon(`${e} ${esc(n)}<br>だね。<br>見たいものを<br>タップしてね！`)}${dots(3)}<p class="ask-crumb">${esc(C2().name)} › ${esc(T2().name)} › ${esc(n)}</p>
+      <div class="ask-nits" style="--k:${c}">${it.map(([t,to])=>`<a class="ask-nit" href="${esc(nvUrl(to))}"><b>${esc(t)}</b><i aria-hidden="true">›</i></a>`).join('')}</div>
+      <p class="ask-note">タップすると、Wolly街ナビのそのページがひらくよ。</p>${nvMore}${back}</div>`);
+    document.getElementById('ask-nq').onclick=()=>fade(s4);
+    document.getElementById('ask-back').onclick=()=>fade(sN1);};
   const s4=()=>{const t=T2(),o=O2(),link=o[2],urgent=o[3];let hint=o[1];
     if(hint&&/お知らせ停止/.test(hint)&&AREA==='fujimi')hint=null; /* 富士見のLINEは Webhook がないので「お知らせ停止」は効かない */
     const hintBox=hint?`<div class="ask-hint${urgent?' urgent':''}"><p class="ask-hl">${urgent?'⚡ 急いでいるとき':'💡 もしかして'}</p><p>${esc(hint)}</p>${link?`<a class="btn-sub linkbtn" href="${esc(url(link))}">${link==='u00'?'マイページ登録をひらく':link==='u01'?'求人一覧をひらく':'応募状況・出退勤をひらく'}</a>`:''}${urgent?`<button class="btn-sub" type="button" id="ask-chat">トークにもどって書く</button>`:''}<p class="ask-hs">これで大丈夫なら、送らなくてOKだよ。</p></div>`:'';
@@ -923,7 +940,7 @@ async function ask(){
       <p class="ask-note">お返事は、このLINEのトークに届くよ。営業時間：平日・土 9:00〜16:00、20:00〜23:00（日曜休み）</p>${back}</div>`);
     const ta=document.getElementById('ask-t');ta.oninput=()=>{document.getElementById('ask-n').textContent=ta.value.length};
     const ch=document.getElementById('ask-chat');if(ch)ch.onclick=closeApp;
-    document.getElementById('ask-back').onclick=()=>fade(t.o.length===1?s2:s3);
+    document.getElementById('ask-back').onclick=()=>fade(t.o.length===1?s2:(st.c==='navi'&&t.k==='use'&&o[0]==='どこに何があるかわからない'?sN1:s3));
     document.getElementById('ask-f').onsubmit=async e=>{e.preventDefault();if(moving)return;
       const text=ta.value.trim(),c=C2();
       busy(true,'送信しています…');
