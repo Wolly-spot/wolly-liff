@@ -900,7 +900,7 @@ async function ask(){
   const back=`<p class="center"><button class="btn-sub" type="button" id="ask-back">‹ ひとつ前にもどる</button></p>`;
   const crumb=()=>`<p class="ask-crumb">${[C2()&&C2().name,st.t&&T2().name,st.o!=null&&O2()[0]!=='そのほか'?O2()[0]:''].filter(Boolean).map(esc).join(' › ')}</p>`;
   const s1=()=>{st={c:null,t:null,o:null};
-    shell2(T,`<div class="ask">${mon('こんにちは！<br>Monちゃんだよ。<br>なにについて<br>聞きたい？<br><b>タップでえらぶだけ</b>でOK！')}${dots(1)}
+    shell2(T,`<div class="ask">${mon('質問ありがとう<br>ございます。<br>なにについて<br>聞きたい？')}${dots(1)}
       <div class="ask-cats">${ASK.map(c=>`<button type="button" class="ask-cat ${c.col}" data-c="${c.k}"><span class="ask-cic">${c.ic}</span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small><i aria-hidden="true">›</i></button>`).join('')}</div>
       <p class="ask-note">わからなければ、どちらでも大丈夫。担当がLINEでお返事するよ。</p></div>`);
     app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.c=b.dataset.c;fade(s2)});};
